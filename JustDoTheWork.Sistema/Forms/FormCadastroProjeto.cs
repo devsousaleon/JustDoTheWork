@@ -8,13 +8,11 @@ namespace JustDoTheWork.Sistema.Forms
     public partial class FormCadastroProjeto : XtraForm
     {
         private readonly ProjetoController _projetoController;
-        FormCadastroAtividade _formCadastroAtividade;
 
-        public FormCadastroProjeto(FormCadastroAtividade formCadastroAtividade)
+        public FormCadastroProjeto()
         {
             InitializeComponent();
             _projetoController = CompositionRoot.CriarProjetoController();
-            this._formCadastroAtividade = formCadastroAtividade;
             bindingSourceProjeto.DataSource = new ProjetoDTO();
         }
 
@@ -32,8 +30,8 @@ namespace JustDoTheWork.Sistema.Forms
             }
 
             MessageService.Sucesso("Projeto cadastrado com sucesso!");
-            _formCadastroAtividade.AtualizaComboBoxProjeto();
-            this.Close();
+            DialogResult = DialogResult.OK;
+            Close();
         }
     }
 }

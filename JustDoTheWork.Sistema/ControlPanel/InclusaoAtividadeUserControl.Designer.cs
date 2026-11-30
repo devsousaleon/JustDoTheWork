@@ -1,6 +1,6 @@
-﻿namespace JustDoTheWork.Sistema.Forms
+namespace JustDoTheWork.Sistema.ControlPanel
 {
-    partial class FormCadastroAtividade
+    partial class InclusaoAtividadeUserControl
     {
         /// <summary>
         /// Required designer variable.
@@ -20,7 +20,7 @@
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        #region Component Designer generated code
 
         /// <summary>
         /// Required method for Designer support - do not modify
@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormCadastroAtividade));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(InclusaoAtividadeUserControl));
             panelBackground = new DevExpress.XtraEditors.PanelControl();
             btnEditarTextoAtividade = new DevExpress.XtraEditors.SimpleButton();
             btnFecharCadastroAtividade = new DevExpress.XtraEditors.SimpleButton();
@@ -61,45 +61,50 @@
             panelBackground.Controls.Add(btnSalvarCadastroAtividade);
             panelBackground.Controls.Add(groupDescricaoAtividade);
             panelBackground.Controls.Add(groupInfoAtividade);
-            panelBackground.Location = new Point(12, 12);
+            panelBackground.Dock = DockStyle.Fill;
+            panelBackground.Location = new Point(0, 0);
             panelBackground.Name = "panelBackground";
             panelBackground.Size = new Size(974, 644);
             panelBackground.TabIndex = 0;
             //
             // btnEditarTextoAtividade
             //
+            btnEditarTextoAtividade.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnEditarTextoAtividade.Appearance.Font = new Font("Courier New", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnEditarTextoAtividade.Appearance.Options.UseFont = true;
             btnEditarTextoAtividade.Location = new Point(220, 605);
             btnEditarTextoAtividade.Margin = new Padding(8);
             btnEditarTextoAtividade.Name = "btnEditarTextoAtividade";
             btnEditarTextoAtividade.Size = new Size(181, 23);
-            btnEditarTextoAtividade.TabIndex = 5;
+            btnEditarTextoAtividade.TabIndex = 4;
             btnEditarTextoAtividade.Text = "Editar Texto Atividade";
             btnEditarTextoAtividade.Click += btnEditarTextoAtividade_Click;
             //
             // btnFecharCadastroAtividade
             //
+            btnFecharCadastroAtividade.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnFecharCadastroAtividade.Location = new Point(122, 604);
             btnFecharCadastroAtividade.Margin = new Padding(15);
             btnFecharCadastroAtividade.Name = "btnFecharCadastroAtividade";
             btnFecharCadastroAtividade.Size = new Size(75, 23);
-            btnFecharCadastroAtividade.TabIndex = 4;
+            btnFecharCadastroAtividade.TabIndex = 3;
             btnFecharCadastroAtividade.Text = "Fechar";
             btnFecharCadastroAtividade.Click += btnFecharCadastroAtividade_Click;
             //
             // btnSalvarCadastroAtividade
             //
+            btnSalvarCadastroAtividade.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             btnSalvarCadastroAtividade.Location = new Point(17, 604);
             btnSalvarCadastroAtividade.Margin = new Padding(15);
             btnSalvarCadastroAtividade.Name = "btnSalvarCadastroAtividade";
             btnSalvarCadastroAtividade.Size = new Size(75, 23);
-            btnSalvarCadastroAtividade.TabIndex = 3;
+            btnSalvarCadastroAtividade.TabIndex = 2;
             btnSalvarCadastroAtividade.Text = "Incluir";
             btnSalvarCadastroAtividade.Click += btnSalvarCadastroAtividade_Click;
             //
             // groupDescricaoAtividade
             //
+            groupDescricaoAtividade.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             groupDescricaoAtividade.Appearance.BackColor = Color.FromArgb(240, 240, 240);
             groupDescricaoAtividade.Appearance.Options.UseBackColor = true;
             groupDescricaoAtividade.AppearanceCaption.Font = new Font("Courier New", 9.75F, FontStyle.Bold);
@@ -108,21 +113,22 @@
             groupDescricaoAtividade.Location = new Point(17, 115);
             groupDescricaoAtividade.Name = "groupDescricaoAtividade";
             groupDescricaoAtividade.Size = new Size(940, 479);
-            groupDescricaoAtividade.TabIndex = 3;
+            groupDescricaoAtividade.TabIndex = 1;
             groupDescricaoAtividade.Text = "Informações da atividade";
             //
             // richEditDescricaoAtividade
             //
+            richEditDescricaoAtividade.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             richEditDescricaoAtividade.Location = new Point(12, 33);
             richEditDescricaoAtividade.Margin = new Padding(10);
             richEditDescricaoAtividade.Name = "richEditDescricaoAtividade";
             richEditDescricaoAtividade.Options.Printing.PrintPreviewFormKind = DevExpress.XtraRichEdit.PrintPreviewFormKind.Bars;
-            richEditDescricaoAtividade.ReadOnly = true;
             richEditDescricaoAtividade.Size = new Size(916, 431);
-            richEditDescricaoAtividade.TabIndex = 19;
+            richEditDescricaoAtividade.TabIndex = 0;
             //
             // groupInfoAtividade
             //
+            groupInfoAtividade.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             groupInfoAtividade.AppearanceCaption.Font = new Font("Courier New", 9.75F, FontStyle.Bold);
             groupInfoAtividade.AppearanceCaption.Options.UseFont = true;
             groupInfoAtividade.Controls.Add(comboProjeto);
@@ -134,12 +140,13 @@
             groupInfoAtividade.Margin = new Padding(15);
             groupInfoAtividade.Name = "groupInfoAtividade";
             groupInfoAtividade.Size = new Size(940, 80);
-            groupInfoAtividade.TabIndex = 2;
+            groupInfoAtividade.TabIndex = 0;
             groupInfoAtividade.Text = "Dados da atividade";
             //
             // comboProjeto
             //
-            comboProjeto.DataBindings.Add(new Binding("EditValue", bindingSourceAtividade, "ProjetoId", true));
+            comboProjeto.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            comboProjeto.DataBindings.Add(new Binding("EditValue", bindingSourceAtividade, "ProjetoId", true, DataSourceUpdateMode.OnPropertyChanged));
             comboProjeto.EnterMoveNextControl = true;
             comboProjeto.Location = new Point(590, 37);
             comboProjeto.Name = "comboProjeto";
@@ -156,6 +163,7 @@
             // 
             // btnAdicionarProjeto
             // 
+            btnAdicionarProjeto.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnAdicionarProjeto.ImageOptions.Image = (Image)resources.GetObject("btnAdicionarProjeto.ImageOptions.Image");
             btnAdicionarProjeto.Location = new Point(898, 38);
             btnAdicionarProjeto.Name = "btnAdicionarProjeto";
@@ -187,7 +195,7 @@
             // 
             // txtNomeAtividade
             // 
-            txtNomeAtividade.DataBindings.Add(new Binding("EditValue", bindingSourceAtividade, "Nome", true));
+            txtNomeAtividade.DataBindings.Add(new Binding("EditValue", bindingSourceAtividade, "Nome", true, DataSourceUpdateMode.OnPropertyChanged));
             txtNomeAtividade.EnterMoveNextControl = true;
             txtNomeAtividade.Location = new Point(85, 40);
             txtNomeAtividade.Name = "txtNomeAtividade";
@@ -197,20 +205,14 @@
             txtNomeAtividade.Size = new Size(322, 32);
             txtNomeAtividade.TabIndex = 0;
             // 
-            // FormCadastroAtividade
+            // InclusaoAtividadeUserControl
             // 
             AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(998, 664);
             Controls.Add(panelBackground);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            IconOptions.Image = (Image)resources.GetObject("FormCadastroAtividade.IconOptions.Image");
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Name = "FormCadastroAtividade";
-            StartPosition = FormStartPosition.CenterScreen;
-            Text = "Cadastro de Atividade";
-            Load += FormCadastroAtividade_Load;
+            Name = "InclusaoAtividadeUserControl";
+            Size = new Size(974, 644);
+            Load += InclusaoAtividadeUserControl_Load;
             ((System.ComponentModel.ISupportInitialize)panelBackground).EndInit();
             panelBackground.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)groupDescricaoAtividade).EndInit();

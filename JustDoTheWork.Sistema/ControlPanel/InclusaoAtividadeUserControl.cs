@@ -1,18 +1,21 @@
 ﻿using DevExpress.XtraEditors;
 using JustDoTheWork.Controller;
 using JustDoTheWork.DTO;
-using JustDoTheWork.Entity;
+using JustDoTheWork.Sistema.Forms;
 using JustDoTheWork.UI.Core;
 using JustDoTheWork.UI.Core.Geral;
 
-namespace JustDoTheWork.Sistema.Forms
+namespace JustDoTheWork.Sistema.ControlPanel
 {
-    public partial class FormCadastroAtividade : XtraForm
+    public partial class InclusaoAtividadeUserControl : XtraUserControl
     {
         private readonly AtividadeController _atividadeController;
         private readonly ProjetoController _projetoController;
 
-        public FormCadastroAtividade()
+        internal event EventHandler AtividadeIncluida;
+        internal event EventHandler FechamentoSolicitado;
+
+        public InclusaoAtividadeUserControl()
         {
             InitializeComponent();
             _atividadeController = CompositionRoot.CriarAtividadeController();
@@ -20,7 +23,7 @@ namespace JustDoTheWork.Sistema.Forms
             bindingSourceAtividade.DataSource = new AtividadeDTO();
         }
 
-        void FormCadastroAtividade_Load(object sender, EventArgs e)
+        void InclusaoAtividadeUserControl_Load(object sender, EventArgs e)
         {
             btnSalvarCadastroAtividade.Enabled = _atividadeController.PodeCadastrar;
             groupInfoAtividade.Text = "Dados da atividade — início pendente com Historiador";
@@ -28,7 +31,10 @@ namespace JustDoTheWork.Sistema.Forms
         }
 
         void btnFecharCadastroAtividade_Click(object sender, EventArgs e)
-            => MessageService.Cancelar(this, "Deseja realmente fechar esta atividade? \nAs ações realizadas não serão salvas e serão perdidas!");
+            => FechamentoSolicitado?.Invoke(this, EventArgs.Empty);
+
+        internal bool ConfirmaFechamento()
+            => MessageService.Pergunta("Deseja fechar esta aba? Os dados preenchidos serão descartados.") == DialogResult.Yes;
 
         void btnSalvarCadastroAtividade_Click(object sender, EventArgs e)
         {
@@ -47,23 +53,24 @@ namespace JustDoTheWork.Sistema.Forms
             }
 
             MessageService.Sucesso("Atividade cadastrada com sucesso!");
-            this.Close();
+            AtividadeIncluida?.Invoke(this, EventArgs.Empty);
         }
 
         void btnAdicionarProjeto_Click(object sender, EventArgs e)
         {
-            FormCadastroProjeto formCadastroProjeto = new (this);
-            formCadastroProjeto.ShowDialog();
+            using var formCadastroProjeto = new FormCadastroProjeto();
+            if (formCadastroProjeto.ShowDialog(FindForm()) == DialogResult.OK)
+                AtualizaComboBoxProjeto();
         }
 
-        public void AtualizaComboBoxProjeto()
+        void AtualizaComboBoxProjeto()
             => UIMethodsService.AtualizaComboBoxProjeto(_projetoController, comboProjeto);
 
         void btnEditarTextoAtividade_Click(object sender, EventArgs e)
         {
-            FormEditaTexto formEditaTexto = new FormEditaTexto(richEditDescricaoAtividade.RtfText);
-            formEditaTexto.ShowDialog();
-            richEditDescricaoAtividade.RtfText = formEditaTexto.TextoEditado;
+            using var formEditaTexto = new FormEditaTexto(richEditDescricaoAtividade.RtfText);
+            if (formEditaTexto.ShowDialog(FindForm()) == DialogResult.OK)
+                richEditDescricaoAtividade.RtfText = formEditaTexto.TextoEditado;
         }
     }
 }

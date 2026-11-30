@@ -143,7 +143,7 @@
             // 
             // comboProjetoPesquisa
             // 
-            comboProjetoPesquisa.DataBindings.Add(new Binding("EditValue", bindingSourceFiltroPesquisaAtividade, "ProjetoId", true));
+            comboProjetoPesquisa.DataBindings.Add(new Binding("EditValue", bindingSourceFiltroPesquisaAtividade, "ProjetoId", true, DataSourceUpdateMode.OnPropertyChanged));
             comboProjetoPesquisa.EnterMoveNextControl = true;
             comboProjetoPesquisa.Location = new Point(567, 13);
             comboProjetoPesquisa.Name = "comboProjetoPesquisa";

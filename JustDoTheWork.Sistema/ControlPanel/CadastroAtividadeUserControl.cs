@@ -13,6 +13,8 @@ namespace JustDoTheWork.Sistema.ControlPanel
         private readonly AtividadeController _atividadeController;
         private readonly ProjetoController _projetoController;
 
+        internal event EventHandler InclusaoSolicitada;
+
         public CadastroAtividadeUserControl()
         {
             InitializeComponent();
@@ -32,9 +34,14 @@ namespace JustDoTheWork.Sistema.ControlPanel
         }
 
         void btnIncluirAtividade_Click(object sender, EventArgs e)
+            => InclusaoSolicitada?.Invoke(this, EventArgs.Empty);
+
+        internal void AtualizaAposInclusao()
         {
-            FormCadastroAtividade formCadastroAtividade = new();
-            formCadastroAtividade.ShowDialog();
+            var projetoSelecionado = comboProjetoPesquisa.EditValue;
+            AtualizaComboBoxProjeto();
+            comboProjetoPesquisa.EditValue = projetoSelecionado;
+            AtualizaGrid();
         }
 
         public void AtualizaGrid()

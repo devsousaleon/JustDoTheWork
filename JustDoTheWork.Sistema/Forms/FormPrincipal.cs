@@ -45,27 +45,53 @@ namespace JustDoTheWork.Sistema.Forms
             tabTarefas.ShowCloseButton = DefaultBoolean.False;
         }
 
-        void CarregaDadosTabControl(XtraTabControl tabControl, XtraUserControl xtraUserControl, string nomeTab)
+        XtraTabPage CarregaDadosTabControl(string nomeTab, Func<XtraUserControl> criaControle)
         {
-            foreach (XtraTabPage aba in tabControlPrincipal.TabPages)
+            var aba = tabControlPrincipal.TabPages.Cast<XtraTabPage>()
+                .FirstOrDefault(pagina => string.Equals(pagina.Text, nomeTab, StringComparison.OrdinalIgnoreCase));
+            if (aba == null)
             {
-                if (string.Equals(aba.Text, nomeTab, StringComparison.OrdinalIgnoreCase))
-                {
-                    xtraUserControl.Dispose();
-                    return;
-                }
+                var controle = criaControle();
+                controle.Dock = DockStyle.Fill;
+                aba = tabControlPrincipal.TabPages.Add();
+                aba.Text = nomeTab;
+                aba.Controls.Add(controle);
             }
 
-            XtraTabPage novaAba = tabControl.TabPages.Add();
-
-            novaAba.Controls.Clear();
-            xtraUserControl.Dock = DockStyle.Fill;
-            novaAba.Controls.Add(xtraUserControl);
-            novaAba.Text = nomeTab;
-            tabControlPrincipal.SelectedTabPage = novaAba;
-
+            tabControlPrincipal.SelectedTabPage = aba;
             accordionControlMenu.OptionsMinimizing.State = AccordionControlState.Minimized;
+            return aba;
         }
+
+        XtraTabPage CarregaCadastroAtividade()
+            => CarregaDadosTabControl("Cadastro de Atividades", () =>
+            {
+                var cadastroAtividadeUserControl = new CadastroAtividadeUserControl();
+                cadastroAtividadeUserControl.InclusaoSolicitada += CadastroAtividadeUserControl_InclusaoSolicitada;
+                return cadastroAtividadeUserControl;
+            });
+
+        void CadastroAtividadeUserControl_InclusaoSolicitada(object sender, EventArgs e)
+            => CarregaDadosTabControl("Nova atividade", () =>
+            {
+                var inclusaoAtividadeUserControl = new InclusaoAtividadeUserControl();
+                inclusaoAtividadeUserControl.AtividadeIncluida += InclusaoAtividadeUserControl_AtividadeIncluida;
+                inclusaoAtividadeUserControl.FechamentoSolicitado += InclusaoAtividadeUserControl_FechamentoSolicitado;
+                return inclusaoAtividadeUserControl;
+            });
+
+        void InclusaoAtividadeUserControl_AtividadeIncluida(object sender, EventArgs e)
+        {
+            var inclusaoAtividadeUserControl = (InclusaoAtividadeUserControl)sender;
+            FechaAba((XtraTabPage)inclusaoAtividadeUserControl.Parent);
+
+            var abaCadastro = CarregaCadastroAtividade();
+            var cadastroAtividadeUserControl = (CadastroAtividadeUserControl)abaCadastro.Controls[0];
+            cadastroAtividadeUserControl.AtualizaAposInclusao();
+        }
+
+        void InclusaoAtividadeUserControl_FechamentoSolicitado(object sender, EventArgs e)
+            => SolicitaFechamentoAba((XtraTabPage)((InclusaoAtividadeUserControl)sender).Parent);
 
         void AbreNovaJanela_Click(object sender, EventArgs e)
         {
@@ -78,10 +104,10 @@ namespace JustDoTheWork.Sistema.Forms
 
             switch (elemento.Tag)
             {
-                case "Atividades": CarregaDadosTabControl(tabControlPrincipal, new CadastroAtividadeUserControl(), "Cadastro de Atividades"); return;
-                case "ModelosRelatorio": CarregaDadosTabControl(tabControlPrincipal, new CadastroModeloRelatorioUserControl(), "Modelos de Relatório"); return;
-                case "Usuarios": CarregaDadosTabControl(tabControlPrincipal, new CadastroUsuarioUserControl(), "Cadastro de Usuários"); return;
-                case "RelatorioExecucao": CarregaDadosTabControl(tabControlPrincipal, new HistoricoUserControl(_usuarioId), "Execuções realizadas"); return;
+                case "Atividades": CarregaCadastroAtividade(); return;
+                case "ModelosRelatorio": CarregaDadosTabControl("Modelos de Relatório", () => new CadastroModeloRelatorioUserControl()); return;
+                case "Usuarios": CarregaDadosTabControl("Cadastro de Usuários", () => new CadastroUsuarioUserControl()); return;
+                case "RelatorioExecucao": CarregaDadosTabControl("Execuções realizadas", () => new HistoricoUserControl(_usuarioId)); return;
             }
         }
 
@@ -93,9 +119,22 @@ namespace JustDoTheWork.Sistema.Forms
             if (argumentos.Page is not XtraTabPage aba)
                 return;
 
+            SolicitaFechamentoAba(aba);
+        }
+
+        void SolicitaFechamentoAba(XtraTabPage aba)
+        {
             if (aba == tabTarefas)
                 return;
 
+            if (aba.Controls[0] is InclusaoAtividadeUserControl inclusaoAtividadeUserControl && !inclusaoAtividadeUserControl.ConfirmaFechamento())
+                return;
+
+            FechaAba(aba);
+        }
+
+        void FechaAba(XtraTabPage aba)
+        {
             tabControlPrincipal.TabPages.Remove(aba);
             aba.Dispose();
         }

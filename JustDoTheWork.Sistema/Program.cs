@@ -1,5 +1,6 @@
 ﻿using JustDoTheWork.Controller;
 using JustDoTheWork.Sistema.Forms;
+using JustDoTheWork.Sistema.Services;
 using System.Configuration;
 
 namespace JustDoTheWork.Sistema
@@ -13,6 +14,8 @@ namespace JustDoTheWork.Sistema
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            TemaService.Inicializa(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
 
             if (databaseConfiguration is null || string.IsNullOrWhiteSpace(databaseConfiguration.ConnectionString))
                 Application.Run(new FormConfiguracaoBanco());

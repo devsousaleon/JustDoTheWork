@@ -90,9 +90,7 @@ namespace JustDoTheWork.Sistema.Forms
             // lblNomeUsuario
             //
             lblNomeUsuario.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblNomeUsuario.Appearance.ForeColor = Color.White;
             lblNomeUsuario.Appearance.Options.UseFont = true;
-            lblNomeUsuario.Appearance.Options.UseForeColor = true;
             lblNomeUsuario.Location = new Point(17, 44);
             lblNomeUsuario.Margin = new Padding(15);
             lblNomeUsuario.Name = "lblNomeUsuario";
@@ -115,9 +113,7 @@ namespace JustDoTheWork.Sistema.Forms
             // lblLogon
             //
             lblLogon.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblLogon.Appearance.ForeColor = Color.White;
             lblLogon.Appearance.Options.UseFont = true;
-            lblLogon.Appearance.Options.UseForeColor = true;
             lblLogon.Location = new Point(17, 94);
             lblLogon.Margin = new Padding(15);
             lblLogon.Name = "lblLogon";
@@ -140,9 +136,7 @@ namespace JustDoTheWork.Sistema.Forms
             // lblSenha
             //
             lblSenha.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblSenha.Appearance.ForeColor = Color.White;
             lblSenha.Appearance.Options.UseFont = true;
-            lblSenha.Appearance.Options.UseForeColor = true;
             lblSenha.Location = new Point(17, 144);
             lblSenha.Margin = new Padding(15);
             lblSenha.Name = "lblSenha";
@@ -165,9 +159,7 @@ namespace JustDoTheWork.Sistema.Forms
             // lblTipoUsuario
             //
             lblTipoUsuario.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTipoUsuario.Appearance.ForeColor = Color.White;
             lblTipoUsuario.Appearance.Options.UseFont = true;
-            lblTipoUsuario.Appearance.Options.UseForeColor = true;
             lblTipoUsuario.Location = new Point(17, 196);
             lblTipoUsuario.Margin = new Padding(15);
             lblTipoUsuario.Name = "lblTipoUsuario";

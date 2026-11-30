@@ -77,9 +77,7 @@ namespace JustDoTheWork.Sistema.ControlPanel
             // lblNomeUsuario
             //
             lblNomeUsuario.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblNomeUsuario.Appearance.ForeColor = Color.White;
             lblNomeUsuario.Appearance.Options.UseFont = true;
-            lblNomeUsuario.Appearance.Options.UseForeColor = true;
             lblNomeUsuario.Location = new Point(17, 27);
             lblNomeUsuario.Margin = new Padding(15);
             lblNomeUsuario.Name = "lblNomeUsuario";
@@ -101,9 +99,7 @@ namespace JustDoTheWork.Sistema.ControlPanel
             // lblLogon
             //
             lblLogon.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblLogon.Appearance.ForeColor = Color.White;
             lblLogon.Appearance.Options.UseFont = true;
-            lblLogon.Appearance.Options.UseForeColor = true;
             lblLogon.Location = new Point(17, 82);
             lblLogon.Margin = new Padding(15);
             lblLogon.Name = "lblLogon";

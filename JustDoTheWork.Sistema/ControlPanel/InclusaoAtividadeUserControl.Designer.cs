@@ -105,8 +105,6 @@ namespace JustDoTheWork.Sistema.ControlPanel
             // groupDescricaoAtividade
             //
             groupDescricaoAtividade.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            groupDescricaoAtividade.Appearance.BackColor = Color.FromArgb(240, 240, 240);
-            groupDescricaoAtividade.Appearance.Options.UseBackColor = true;
             groupDescricaoAtividade.AppearanceCaption.Font = new Font("Courier New", 9.75F, FontStyle.Bold);
             groupDescricaoAtividade.AppearanceCaption.Options.UseFont = true;
             groupDescricaoAtividade.Controls.Add(richEditDescricaoAtividade);

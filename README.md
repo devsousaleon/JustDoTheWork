@@ -9,7 +9,7 @@ O JustDoTheWork é uma aplicação desktop para Windows que organiza projetos e 
 Desenvolvido em **C# e .NET 8**, com **Windows Forms**, **DevExpress** e persistência via **Entity Framework Core**, o projeto possui configurações para **SQL Server e PostgreSQL**.
 
 <p align="center">
-  <strong>Versão 1.6.0</strong> · Windows Desktop · Interface em português · Tema escuro
+  <strong>Versão 1.6.0</strong> · Windows Desktop · Interface em português · Temas claro e escuro
 </p>
 
 <p align="center">
@@ -39,6 +39,8 @@ Desenvolvido em **C# e .NET 8**, com **Windows Forms**, **DevExpress** e persist
 | 🔌 **Banco de dados** | Selecionar SQL Server ou PostgreSQL, informar a conexão, testar o acesso e salvar a configuração. |
 
 O menu lateral abre em abas as telas disponíveis para o perfil autenticado. O painel principal atualiza as listagens a cada **10 segundos**.
+
+Use o **sol** ou a **lua** no canto superior direito da janela principal para alternar entre os temas claro e escuro. O sistema salva a escolha no perfil do Windows.
 
 <a id="fluxo"></a>
 

@@ -3,7 +3,9 @@ using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 using DevExpress.XtraTab;
 using DevExpress.XtraTab.ViewInfo;
+using DevExpress.Images;
 using JustDoTheWork.Sistema.ControlPanel;
+using JustDoTheWork.Sistema.Services;
 using JustDoTheWork.Controller;
 using JustDoTheWork.Entity;
 
@@ -21,6 +23,17 @@ namespace JustDoTheWork.Sistema.Forms
         {
             InitializeComponent();
             _usuarioId = usuarioId;
+            btnTemaClaro.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/icon%20builder/weather_sunny.svg");
+            btnTemaEscuro.ImageOptions.SvgImage = ImageResourceCache.Default.GetSvgImage("svgimages/icon%20builder/weather_moon.svg");
+            var botaoTemaAtual = TemaService.Escuro ? btnTemaEscuro : btnTemaClaro;
+            botaoTemaAtual.Checked = true;
+        }
+
+        void btnTema_Click(object sender, EventArgs e)
+        {
+            var botaoTema = (CheckButton)sender;
+            TemaService.Altera(botaoTema == btnTemaEscuro);
+            botaoTema.Checked = true;
         }
 
         void FormPrincipal_Load(object sender, EventArgs e)

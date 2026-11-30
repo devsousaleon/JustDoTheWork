@@ -29,6 +29,8 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormPrincipal));
+            btnTemaClaro = new DevExpress.XtraEditors.CheckButton();
+            btnTemaEscuro = new DevExpress.XtraEditors.CheckButton();
             tabControlPrincipal = new DevExpress.XtraTab.XtraTabControl();
             tabTarefas = new DevExpress.XtraTab.XtraTabPage();
             colTarefas = new DevExpress.XtraTreeList.Columns.TreeListColumn();
@@ -49,24 +51,54 @@
             ((System.ComponentModel.ISupportInitialize)panelBackground).BeginInit();
             panelBackground.SuspendLayout();
             SuspendLayout();
+            //
+            // btnTemaClaro
+            //
+            btnTemaClaro.AccessibleName = "Tema claro";
+            btnTemaClaro.AllowAllUnchecked = false;
+            btnTemaClaro.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnTemaClaro.GroupIndex = 1;
+            btnTemaClaro.ImageOptions.Location = DevExpress.XtraEditors.ImageLocation.MiddleCenter;
+            btnTemaClaro.ImageOptions.SvgImageSize = new Size(18, 18);
+            btnTemaClaro.Location = new Point(1178, 6);
+            btnTemaClaro.Name = "btnTemaClaro";
+            btnTemaClaro.Size = new Size(32, 30);
+            btnTemaClaro.TabIndex = 0;
+            btnTemaClaro.ToolTip = "Tema claro";
+            btnTemaClaro.Click += btnTema_Click;
+            //
+            // btnTemaEscuro
+            //
+            btnTemaEscuro.AccessibleName = "Tema escuro";
+            btnTemaEscuro.AllowAllUnchecked = false;
+            btnTemaEscuro.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnTemaEscuro.GroupIndex = 1;
+            btnTemaEscuro.ImageOptions.Location = DevExpress.XtraEditors.ImageLocation.MiddleCenter;
+            btnTemaEscuro.ImageOptions.SvgImageSize = new Size(18, 18);
+            btnTemaEscuro.Location = new Point(1216, 6);
+            btnTemaEscuro.Name = "btnTemaEscuro";
+            btnTemaEscuro.Size = new Size(32, 30);
+            btnTemaEscuro.TabIndex = 1;
+            btnTemaEscuro.ToolTip = "Tema escuro";
+            btnTemaEscuro.Click += btnTema_Click;
             // 
             // tabControlPrincipal
             // 
             tabControlPrincipal.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             tabControlPrincipal.ClosePageButtonShowMode = DevExpress.XtraTab.ClosePageButtonShowMode.InAllTabPageHeaders;
-            tabControlPrincipal.Location = new Point(60, 9);
+            tabControlPrincipal.Location = new Point(60, 42);
             tabControlPrincipal.Name = "tabControlPrincipal";
             tabControlPrincipal.SelectedTabPage = tabTarefas;
             tabControlPrincipal.ShowTabHeader = DevExpress.Utils.DefaultBoolean.True;
-            tabControlPrincipal.Size = new Size(1188, 659);
-            tabControlPrincipal.TabIndex = 0;
+            tabControlPrincipal.Size = new Size(1188, 626);
+            tabControlPrincipal.TabIndex = 2;
             tabControlPrincipal.TabPages.AddRange(new DevExpress.XtraTab.XtraTabPage[] { tabTarefas });
             tabControlPrincipal.CloseButtonClick += tabControlPrincipal_CloseButtonClick;
             // 
             // tabTarefas
             // 
             tabTarefas.Name = "tabTarefas";
-            tabTarefas.Size = new Size(1186, 628);
+            tabTarefas.Size = new Size(1186, 595);
             tabTarefas.Text = "Execução de Tarefas";
             // 
             // colTarefas
@@ -91,7 +123,7 @@
             accordionControlMenu.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Auto;
             accordionControlMenu.ShowFilterControl = DevExpress.XtraBars.Navigation.ShowFilterControl.Always;
             accordionControlMenu.Size = new Size(49, 658);
-            accordionControlMenu.TabIndex = 1;
+            accordionControlMenu.TabIndex = 3;
             accordionControlMenu.ViewType = DevExpress.XtraBars.Navigation.AccordionControlViewType.HamburgerMenu;
             // 
             // accordionElementCadastro
@@ -163,6 +195,8 @@
             // panelBackground
             // 
             panelBackground.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            panelBackground.Controls.Add(btnTemaClaro);
+            panelBackground.Controls.Add(btnTemaEscuro);
             panelBackground.Controls.Add(accordionControlMenu);
             panelBackground.Controls.Add(tabControlPrincipal);
             panelBackground.Location = new Point(12, 3);
@@ -199,6 +233,8 @@
         }
 
         #endregion
+        private DevExpress.XtraEditors.CheckButton btnTemaClaro;
+        private DevExpress.XtraEditors.CheckButton btnTemaEscuro;
         private DevExpress.XtraTab.XtraTabControl tabControlPrincipal;
         private DevExpress.XtraTab.XtraTabPage tabTarefas;
         private DevExpress.XtraTreeList.Columns.TreeListColumn colTarefas;

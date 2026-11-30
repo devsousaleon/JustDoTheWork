@@ -261,8 +261,6 @@
             // 
             // FormLogin
             // 
-            Appearance.ForeColor = Color.Transparent;
-            Appearance.Options.UseForeColor = true;
             AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(784, 582);

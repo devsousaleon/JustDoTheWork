@@ -157,9 +157,7 @@
             // lblTipoModelo
             // 
             lblTipoModelo.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblTipoModelo.Appearance.ForeColor = Color.White;
             lblTipoModelo.Appearance.Options.UseFont = true;
-            lblTipoModelo.Appearance.Options.UseForeColor = true;
             lblTipoModelo.Location = new Point(17, 96);
             lblTipoModelo.Margin = new Padding(15);
             lblTipoModelo.Name = "lblTipoModelo";
@@ -194,9 +192,7 @@
             // lblDescricaoModelo
             // 
             lblDescricaoModelo.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblDescricaoModelo.Appearance.ForeColor = Color.White;
             lblDescricaoModelo.Appearance.Options.UseFont = true;
-            lblDescricaoModelo.Appearance.Options.UseForeColor = true;
             lblDescricaoModelo.Location = new Point(17, 44);
             lblDescricaoModelo.Margin = new Padding(15);
             lblDescricaoModelo.Name = "lblDescricaoModelo";

@@ -123,9 +123,7 @@
             // lblDataCriacao
             //
             lblDataCriacao.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblDataCriacao.Appearance.ForeColor = Color.White;
             lblDataCriacao.Appearance.Options.UseFont = true;
-            lblDataCriacao.Appearance.Options.UseForeColor = true;
             lblDataCriacao.Location = new Point(401, 17);
             lblDataCriacao.Margin = new Padding(15);
             lblDataCriacao.Name = "lblDataCriacao";
@@ -136,9 +134,7 @@
             // lblProjeto
             // 
             lblProjeto.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblProjeto.Appearance.ForeColor = Color.White;
             lblProjeto.Appearance.Options.UseFont = true;
-            lblProjeto.Appearance.Options.UseForeColor = true;
             lblProjeto.Location = new Point(17, 17);
             lblProjeto.Margin = new Padding(15);
             lblProjeto.Name = "lblProjeto";
@@ -149,9 +145,7 @@
             // lblStatus
             // 
             lblStatus.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lblStatus.Appearance.ForeColor = Color.White;
             lblStatus.Appearance.Options.UseFont = true;
-            lblStatus.Appearance.Options.UseForeColor = true;
             lblStatus.Location = new Point(17, 63);
             lblStatus.Margin = new Padding(15);
             lblStatus.Name = "lblStatus";
@@ -163,10 +157,8 @@
             // 
             btnPesquisarHistorico.Appearance.BorderColor = Color.Transparent;
             btnPesquisarHistorico.Appearance.Font = new Font("Courier New", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnPesquisarHistorico.Appearance.ForeColor = Color.White;
             btnPesquisarHistorico.Appearance.Options.UseBorderColor = true;
             btnPesquisarHistorico.Appearance.Options.UseFont = true;
-            btnPesquisarHistorico.Appearance.Options.UseForeColor = true;
             btnPesquisarHistorico.BackgroundImageLayout = ImageLayout.None;
             btnPesquisarHistorico.ImageOptions.Image = (Image)resources.GetObject("btnPesquisarHistorico.ImageOptions.Image");
             btnPesquisarHistorico.ImeMode = ImeMode.NoControl;
@@ -181,12 +173,6 @@
             // panelAcoes
             //
             panelAcoes.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
-            panelAcoes.Appearance.BackColor = Color.DarkSlateBlue;
-            panelAcoes.Appearance.BackColor2 = Color.DarkSlateBlue;
-            panelAcoes.Appearance.BorderColor = Color.DarkSlateBlue;
-            panelAcoes.Appearance.Options.UseBackColor = true;
-            panelAcoes.Appearance.Options.UseBorderColor = true;
-            panelAcoes.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.Simple;
             panelAcoes.Controls.Add(btnLimpar);
             panelAcoes.Controls.Add(btnImprimirHistorico);
             panelAcoes.Location = new Point(15, 184);

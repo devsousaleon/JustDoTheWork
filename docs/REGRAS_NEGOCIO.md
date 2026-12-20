@@ -243,7 +243,7 @@ O autor e a etapa da execução ficam associados ao período. Nome, descrição,
 
 O acesso exige logon e senha preenchidos, um único usuário correspondente ao logon, hash BCrypt válido e perfil reconhecido. O logon é pesquisado após remover espaços nas extremidades. A senha é verificada com o conteúdo informado, respeitando o limite de 72 bytes.
 
-O login recusa resultados ambíguos quando há mais de um usuário com o mesmo logon. Depois da verificação das credenciais e do perfil, a atualização de estrutura precisa terminar com sucesso para abrir a tela principal. A sessão registra ID, nome e perfil do usuário, usados nas permissões das operações.
+O login recusa resultados ambíguos quando há mais de um usuário com o mesmo logon. Depois da verificação das credenciais e do perfil, o aplicativo consulta a versão do esquema antes de abrir a tela principal. A sessão registra ID, nome e perfil do usuário, usados nas permissões das operações.
 
 O primeiro usuário Tech Lead precisa estar preparado no banco com hash BCrypt e um tipo válido para permitir a administração dos demais usuários pela aplicação.
 
@@ -324,9 +324,9 @@ Para avançar uma atividade ou validar o modelo de impressão, o verificador de 
 
 ## 14. Bases existentes e atualização de estrutura
 
-O desktop suporta SQL Server e PostgreSQL. Depois de validar credenciais e perfil, executa o script incorporado do provedor para preparar a estrutura do fluxo. A preparação bem-sucedida é registrada em memória para aquela configuração durante a execução do aplicativo.
+O desktop suporta SQL Server e PostgreSQL. O script do provedor é aplicado na implantação. Ao entrar, o aplicativo exige a versão de esquema compatível, registrada na tabela `VersaoEsquema`.
 
-Os scripts são transacionais e idempotentes. Acrescentam, quando necessário, etapa e responsável da atividade, último desenvolvedor, retorno exclusivo, autoria e etapa das execuções, além de relacionamentos e índices associados. A conta de conexão precisa de permissão para executar a atualização.
+Os scripts são transacionais e idempotentes. Acrescentam, quando necessário, etapa e responsável da atividade, último desenvolvedor, retorno exclusivo, autoria e etapa das execuções, além de relacionamentos e índices associados. A conta que implanta a atualização precisa de permissão para alterar o esquema. A conta do aplicativo precisa de leitura na tabela de versão.
 
 Ao criar a coluna de etapa numa base antiga, o script inicializa as atividades na etapa Historiador, atribui a etapa Finalizada às atividades com status Finalizado e converte o status Análise para Pendente.
 

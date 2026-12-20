@@ -8,7 +8,7 @@ namespace JustDoTheWork.Infrastructure.InterfaceRepository
         string Inclusao(Usuario usuario);
         string Edicao(Usuario usuario);
         string ExclusaoPorId(int id);
-        Usuario BuscarPorLogon(string logon);
+        Usuario? BuscarPorLogon(string logon);
         UsuarioLoginDTO? BuscarParaLogin(string logon);
         IEnumerable<UsuarioSelecaoDTO> PesquisarPorTipo(string tipoUsuario);
         IEnumerable<TipoUsuario> BuscarTiposUsuario();

@@ -92,7 +92,7 @@ namespace JustDoTheWork.Controller
         public IEnumerable<ResultadoPesquisaAtividadeDTO> Pesquisar(FiltroPesquisaAtividadeDTO filtro)
             => _atividadeRepository.Pesquisar(filtro);
 
-        public AtividadeDTO BuscarPorId(int id)
+        public AtividadeDTO? BuscarPorId(int id)
             => _atividadeRepository.BuscarPorId(id);
 
         public IEnumerable<ResultadoPesquisaHistoricoDTO> PesquisarHistorico(FiltroPesquisaHistoricoDTO filtro)
@@ -100,6 +100,9 @@ namespace JustDoTheWork.Controller
 
         public IEnumerable<ResultadoPesquisaAtividadeDTO> PesquisarPorStatus(params int[] status)
             => _atividadeRepository.PesquisarPorStatus(status);
+
+        public Task<List<ResultadoPesquisaAtividadeDTO>> PesquisarPorStatusAsync(int[] status, CancellationToken cancellationToken)
+            => _atividadeRepository.PesquisarPorStatusAsync(status, cancellationToken);
 
         public string AlterarStatus(AtividadeDTO atividade, int novoStatus)
         {

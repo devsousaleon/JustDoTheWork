@@ -1,5 +1,4 @@
-﻿using JustDoTheWork.Entity;
-using JustDoTheWork.Entity.DatabaseClasses;
+﻿using JustDoTheWork.Entity.DatabaseClasses;
 
 namespace JustDoTheWork.DTO
 {

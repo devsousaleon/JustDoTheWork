@@ -13,7 +13,7 @@ namespace JustDoTheWork.Infrastructure.Repository
         private readonly JustDoTheWorkDbContextFactory _dbContextFactory;
         private readonly UsuarioSessaoDTO? _usuario;
 
-        public ModeloRelatorioRepository(JustDoTheWorkDbContextFactory? dbContextFactory = null, UsuarioSessaoDTO? usuario = null)
+        public ModeloRelatorioRepository(JustDoTheWorkDbContextFactory dbContextFactory, UsuarioSessaoDTO? usuario = null)
         {
             _dbContextFactory = dbContextFactory;
             _usuario = usuario;
@@ -96,10 +96,10 @@ namespace JustDoTheWork.Infrastructure.Repository
             }
         }
 
-        public ModeloRelatorioDTO BuscarPorId(int id)
+        public ModeloRelatorioDTO? BuscarPorId(int id)
         {
             if (_usuario?.PodeGerenciarModelos != true)
-                return null!;
+                return null;
             using var context = _dbContextFactory.CreateDbContext();
             var resultado = context.ModelosRelatorio
                           .AsNoTracking()
@@ -113,7 +113,7 @@ namespace JustDoTheWork.Infrastructure.Repository
                               TipoModeloId = mr.TipoModeloId
                           }).FirstOrDefault();
             if (resultado != null) resultado.Revisao = RevisaoModelo.Calcular(resultado);
-            return resultado!;
+            return resultado;
         }
 
         public byte[]? BuscarModeloHistoricoExecucao()

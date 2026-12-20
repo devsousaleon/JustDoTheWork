@@ -9,9 +9,8 @@ namespace JustDoTheWork.Controller
     public static class CompositionRoot
     {
         private static JustDoTheWorkDbContextFactory? _dbContextFactory;
+        private const int VersaoEstruturaEsperada = 1;
         public static UsuarioSessaoDTO? UsuarioAtual { get; private set; }
-        private static readonly object _sincronizacaoEstrutura = new();
-        private static bool _estruturaPreparada;
 
         public static void Configurar(string connectionString, string providerName)
         {
@@ -20,7 +19,6 @@ namespace JustDoTheWork.Controller
 
             _dbContextFactory = new JustDoTheWorkDbContextFactory(connectionString, providerName);
             UsuarioAtual = null;
-            _estruturaPreparada = false;
         }
 
         public static void IniciarSessao(UsuarioLoginDTO usuario)
@@ -46,15 +44,15 @@ namespace JustDoTheWork.Controller
             _ = context.Model;
         }
 
-        public static void AtualizarEstruturaAtividades()
+        public static async Task<string?> VerificarEstruturaAtividadesAsync()
         {
-            lock (_sincronizacaoEstrutura)
+            var versao = await new BancoRepository().ObterVersaoEstruturaAsync(DbContextFactory()).ConfigureAwait(false);
+            return versao switch
             {
-                if (_estruturaPreparada)
-                    return;
-                new BancoRepository().AtualizarEstruturaAtividades(DbContextFactory());
-                _estruturaPreparada = true;
-            }
+                VersaoEstruturaEsperada => null,
+                > VersaoEstruturaEsperada => $"O banco está na versão de esquema {versao}. Atualize o aplicativo para acessar este banco.",
+                _ => $"O aplicativo requer o esquema versão {VersaoEstruturaEsperada}. Solicite ao administrador a execução do script de atualização do banco."
+            };
         }
 
         public static AtividadeController CriarAtividadeController()

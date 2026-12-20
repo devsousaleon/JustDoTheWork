@@ -11,6 +11,7 @@ using JustDoTheWork.Sistema.Forms;
 using JustDoTheWork.Sistema.Services;
 using JustDoTheWork.UI.Core;
 using JustDoTheWork.UI.Core.Geral;
+using System.Diagnostics;
 using Timer = System.Windows.Forms.Timer;
 
 namespace JustDoTheWork.Sistema.ControlPanel
@@ -19,8 +20,10 @@ namespace JustDoTheWork.Sistema.ControlPanel
     {
         readonly AtividadeController _atividadeController;
         readonly Timer timerAtualizaGrid;
-
-        public int IdSelecionadoAtividade { get; private set; }
+        readonly LabelControl _avisoAtualizacao;
+        readonly CancellationTokenSource _vidaDoPainel = new();
+        bool _atualizandoGrid;
+        bool _novaConsultaSolicitada;
 
         public VisualizaExecucaoUserControl()
         {
@@ -58,23 +61,91 @@ namespace JustDoTheWork.Sistema.ControlPanel
             timerAtualizaGrid = new Timer(components) { Interval = 10000 };
             timerAtualizaGrid.Tick += timerAtualizaGrid_Tick;
 
+            _avisoAtualizacao = new LabelControl
+            {
+                AutoSizeMode = LabelAutoSizeMode.None,
+                Dock = DockStyle.Top,
+                Height = 28,
+                Padding = new Padding(8, 0, 0, 0),
+                Text = "Não foi possível atualizar o quadro. Nova tentativa em instantes.",
+                Visible = false
+            };
+            Controls.Add(_avisoAtualizacao);
+            Disposed += (_, _) =>
+            {
+                _vidaDoPainel.Cancel();
+                _vidaDoPainel.Dispose();
+            };
         }        
 
-        void VisualizaExecucaoUserControl_Load(object sender, EventArgs e)
+        async void VisualizaExecucaoUserControl_Load(object sender, EventArgs e)
         { 
-            AtualizaGrid();
             timerAtualizaGrid.Start();
+            await AtualizaGridAsync();
         }
 
-        void AtualizaGrid()
+        async Task AtualizaGridAsync(bool solicitarNovaConsulta = false)
         {
-            var dados = _atividadeController.PesquisarPorStatus(2, 3, 4).ToLookup(atividade => atividade.Status);
+            if (IsDisposed || Disposing)
+                return;
 
-            gridControlPendentes.DataSource = dados[StatusAtividade.Pendente].ToList();
-            gridControlExecutando.DataSource = dados[StatusAtividade.Executando].ToList();
-            gridControlPausado.DataSource = dados[StatusAtividade.Pausado].ToList();
+            if (_atualizandoGrid)
+            {
+                _novaConsultaSolicitada |= solicitarNovaConsulta;
+                return;
+            }
 
-            IdSelecionadoAtividade = 0;
+            var cancelamento = _vidaDoPainel.Token;
+            _atualizandoGrid = true;
+            try
+            {
+                do
+                {
+                    _novaConsultaSolicitada = false;
+                    List<ResultadoPesquisaAtividadeDTO> atividades;
+                    try
+                    {
+                        atividades = await _atividadeController.PesquisarPorStatusAsync(
+                            [(int)StatusAtividade.Pendente, (int)StatusAtividade.Executando, (int)StatusAtividade.Pausado], cancelamento);
+                    }
+                    catch (OperationCanceledException) when (cancelamento.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    catch (Exception erro)
+                    {
+                        if (!cancelamento.IsCancellationRequested)
+                            _avisoAtualizacao.Visible = true;
+                        Trace.TraceWarning("Não foi possível atualizar o quadro de atividades. {0}", erro.GetType().Name);
+                        continue;
+                    }
+
+                    if (cancelamento.IsCancellationRequested || _novaConsultaSolicitada)
+                        continue;
+
+                    var dados = atividades.ToLookup(atividade => atividade.Status);
+                    AtualizaDadosGrid(gridPendentes, dados[StatusAtividade.Pendente]);
+                    AtualizaDadosGrid(gridExecutando, dados[StatusAtividade.Executando]);
+                    AtualizaDadosGrid(gridPausado, dados[StatusAtividade.Pausado]);
+                    _avisoAtualizacao.Visible = false;
+                } while (_novaConsultaSolicitada && !cancelamento.IsCancellationRequested);
+            }
+            finally
+            {
+                _atualizandoGrid = false;
+            }
+        }
+
+        static void AtualizaDadosGrid(GridView grid, IEnumerable<ResultadoPesquisaAtividadeDTO> atividades)
+        {
+            var idEmFoco = (grid.GetFocusedRow() as ResultadoPesquisaAtividadeDTO)?.Id;
+            grid.GridControl.DataSource = atividades.ToList();
+            if (idEmFoco.HasValue)
+            {
+                var linha = grid.LocateByValue(nameof(ResultadoPesquisaAtividadeDTO.Id), idEmFoco.Value);
+                if (grid.IsDataRow(linha))
+                    grid.FocusedRowHandle = linha;
+            }
         }
 
         void ConfigurarBotoesAcao(GridView gridView, GridColumn coluna, RepositoryItemButtonEdit repository, params (string legenda, StatusAtividade novoStatus, string icone)[] acoes)
@@ -114,14 +185,14 @@ namespace JustDoTheWork.Sistema.ControlPanel
             gridView.RowHeight = 32;
         }
 
-        void repositoryButtonAcaoPendente_ButtonClick(object sender, ButtonPressedEventArgs e)
-            => ExecutaAcaoGrid(gridPendentes, StatusAtividade.Pendente, e.Button);
+        async void repositoryButtonAcaoPendente_ButtonClick(object sender, ButtonPressedEventArgs e)
+            => await ExecutaAcaoGridAsync(gridPendentes, e.Button);
 
-        void repositoryButtonAcaoExecutando_ButtonClick(object sender, ButtonPressedEventArgs e)
-            => ExecutaAcaoGrid(gridExecutando, StatusAtividade.Executando, e.Button);
+        async void repositoryButtonAcaoExecutando_ButtonClick(object sender, ButtonPressedEventArgs e)
+            => await ExecutaAcaoGridAsync(gridExecutando, e.Button);
 
-        void repositoryButtonAcaoPausado_ButtonClick(object sender, ButtonPressedEventArgs e)
-            => ExecutaAcaoGrid(gridPausado, StatusAtividade.Pausado, e.Button);
+        async void repositoryButtonAcaoPausado_ButtonClick(object sender, ButtonPressedEventArgs e)
+            => await ExecutaAcaoGridAsync(gridPausado, e.Button);
 
         void ConfigurarPermissoesLinha(GridView grid, GridColumn coluna, RepositoryItemButtonEdit original)
         {
@@ -129,7 +200,7 @@ namespace JustDoTheWork.Sistema.ControlPanel
             while (somenteLeitura.Buttons.Count > 1)
                 somenteLeitura.Buttons.RemoveAt(1);
             grid.GridControl.RepositoryItems.Add(somenteLeitura);
-            somenteLeitura.ButtonClick += (_, e) => ExecutaAcaoGrid(grid, StatusAtividade.Pendente, e.Button);
+            somenteLeitura.ButtonClick += async (_, e) => await ExecutaAcaoGridAsync(grid, e.Button);
             grid.CustomRowCellEdit += (_, e) =>
             {
                 if (e.Column != coluna || grid.GetRow(e.RowHandle) is not ResultadoPesquisaAtividadeDTO linha)
@@ -144,14 +215,16 @@ namespace JustDoTheWork.Sistema.ControlPanel
             => new() { Id = atividade.Id, Status = atividade.Status, Etapa = atividade.Etapa,
                 UsuarioResponsavelId = atividade.UsuarioResponsavelId, RetornoExclusivo = atividade.RetornoExclusivo };
 
-        void ExecutaAcaoGrid(GridView gridView, StatusAtividade statusAtual, EditorButton botao)
+        async Task ExecutaAcaoGridAsync(GridView gridView, EditorButton botao)
         {
             if (!gridView.IsDataRow(gridView.FocusedRowHandle) || gridView.GetFocusedRow() is not ResultadoPesquisaAtividadeDTO atividade || atividade.Id <= 0)
                 return;
 
             if (botao.Kind == ButtonPredefines.Search)
             {
-                InstanciaFormPorIdSelecionado(atividade.Id);
+                using var formVisualizaAtividade = new FormVisualizaAtividade(atividade.Id);
+                formVisualizaAtividade.ShowDialog(FindForm());
+                await AtualizaGridAsync(solicitarNovaConsulta: true);
                 return;
             }
 
@@ -161,22 +234,14 @@ namespace JustDoTheWork.Sistema.ControlPanel
                 {
                     var dados = _atividadeController.BuscarPorId(atividade.Id);
                     if (dados != null && FluxoAtividadeService.AvancarAtividade(_atividadeController, dados, FindForm()))
-                        AtualizaGrid();
+                        await AtualizaGridAsync(solicitarNovaConsulta: true);
                     return;
                 }
-                ExecutaAcaoAlterarStatus(atividade, novoStatus);
+                await ExecutaAcaoAlterarStatusAsync(atividade, novoStatus);
             }
         }
 
-        void InstanciaFormPorIdSelecionado(int idAtividade)
-        {
-            IdSelecionadoAtividade = idAtividade;
-            using var formVisualizaAtividade = new FormVisualizaAtividade(idAtividade);
-            formVisualizaAtividade.ShowDialog(FindForm());
-            AtualizaGrid();
-        }
-
-        void ExecutaAcaoAlterarStatus(ResultadoPesquisaAtividadeDTO atividade, StatusAtividade novoStatus)
+        async Task ExecutaAcaoAlterarStatusAsync(ResultadoPesquisaAtividadeDTO atividade, StatusAtividade novoStatus)
         {
             var mensagemRetornoAlteracaoStatus = _atividadeController.AlterarStatus(VersaoDaLinha(atividade), (int)novoStatus);
 
@@ -186,10 +251,10 @@ namespace JustDoTheWork.Sistema.ControlPanel
                 return;
             }
 
-            AtualizaGrid();
+            await AtualizaGridAsync(solicitarNovaConsulta: true);
         }
 
-        void timerAtualizaGrid_Tick(object sender, EventArgs e)
-            => AtualizaGrid();
+        async void timerAtualizaGrid_Tick(object sender, EventArgs e)
+            => await AtualizaGridAsync();
     }        
 }

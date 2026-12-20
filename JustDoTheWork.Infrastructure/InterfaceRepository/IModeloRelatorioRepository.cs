@@ -8,7 +8,7 @@ namespace JustDoTheWork.Infrastructure.InterfaceRepository
         string Inclusao(ModeloRelatorio modeloRelatorio);
         string Edicao(ModeloRelatorioDTO modeloRelatorio);
         string ExclusaoPorId(int id, string revisao);
-        ModeloRelatorioDTO BuscarPorId(int id);
+        ModeloRelatorioDTO? BuscarPorId(int id);
         byte[]? BuscarModeloHistoricoExecucao();
         DadosImpressaoHistoricoDTO? BuscarDadosImpressaoHistorico(IReadOnlyCollection<int> execucaoIds, int? usuarioId, int? modeloId = null);
         IEnumerable<ResultadoPesquisaModeloRelatorioDTO> PesquisarModelosHistorico();

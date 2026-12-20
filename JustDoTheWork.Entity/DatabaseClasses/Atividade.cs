@@ -4,7 +4,7 @@ namespace JustDoTheWork.Entity.DatabaseClasses
 {
     public class Atividade : BaseClass
     {
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
         public byte[]? Descricao { get; set; }
         public StatusAtividade Status { get; set; }
         public DateTime DataCriacao { get; set; } = DateTime.Now;

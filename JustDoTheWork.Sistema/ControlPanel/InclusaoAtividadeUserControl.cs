@@ -11,6 +11,8 @@ namespace JustDoTheWork.Sistema.ControlPanel
     {
         private readonly AtividadeController _atividadeController;
         private readonly ProjetoController _projetoController;
+        private string _descricaoInicial;
+        private bool _atividadeSalva;
 
         internal event EventHandler AtividadeIncluida;
         internal event EventHandler FechamentoSolicitado;
@@ -28,13 +30,22 @@ namespace JustDoTheWork.Sistema.ControlPanel
             btnSalvarCadastroAtividade.Enabled = _atividadeController.PodeCadastrar;
             groupInfoAtividade.Text = "Dados da atividade — início pendente com Historiador";
             AtualizaComboBoxProjeto();
+            _descricaoInicial = richEditDescricaoAtividade.RtfText;
         }
 
         void btnFecharCadastroAtividade_Click(object sender, EventArgs e)
             => FechamentoSolicitado?.Invoke(this, EventArgs.Empty);
 
         internal bool ConfirmaFechamento()
-            => MessageService.Pergunta("Deseja fechar esta aba? Os dados preenchidos serão descartados.") == DialogResult.Yes;
+        {
+            var temAlteracoes = !_atividadeSalva && (!string.IsNullOrEmpty(txtNomeAtividade.Text) ||
+                comboProjeto.EditValue is int ||
+                (_descricaoInicial != null && richEditDescricaoAtividade.RtfText != _descricaoInicial));
+
+            return !temAlteracoes ||
+                XtraMessageBox.Show(FindForm(), "Descartar os dados da nova atividade?", "Nova atividade",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
 
         void btnSalvarCadastroAtividade_Click(object sender, EventArgs e)
         {
@@ -52,6 +63,7 @@ namespace JustDoTheWork.Sistema.ControlPanel
                 return;
             }
 
+            _atividadeSalva = true;
             MessageService.Sucesso("Atividade cadastrada com sucesso!");
             AtividadeIncluida?.Invoke(this, EventArgs.Empty);
         }

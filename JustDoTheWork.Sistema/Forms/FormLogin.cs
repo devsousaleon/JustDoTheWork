@@ -113,11 +113,19 @@ namespace JustDoTheWork.Sistema.Forms
                 }
                 try
                 {
-                    await Task.Run(CompositionRoot.AtualizarEstruturaAtividades);
+                    var erroDeVersao = await CompositionRoot.VerificarEstruturaAtividadesAsync();
+                    if (IsDisposed || Disposing)
+                        return;
+                    if (erroDeVersao != null)
+                    {
+                        MessageService.Erro(erroDeVersao);
+                        return;
+                    }
                 }
                 catch (Exception)
                 {
-                    MessageService.Erro("Não foi possível atualizar a estrutura de atividades. Verifique a conexão e a permissão de atualização do banco.");
+                    if (!IsDisposed && !Disposing)
+                        MessageService.Erro("Não foi possível verificar a versão do esquema. Verifique a conexão e a permissão de leitura do banco.");
                     return;
                 }
                 if (!IsDisposed && !Disposing)

@@ -37,7 +37,7 @@ namespace JustDoTheWork.Controller
             return _modeloRelatorioRepository.Inclusao(modeloRelatorio);
         }
 
-        public ModeloRelatorioDTO BuscarPorId(int id)
+        public ModeloRelatorioDTO? BuscarPorId(int id)
             => _modeloRelatorioRepository.BuscarPorId(id);
 
         public string Edicao(ModeloRelatorioDTO modeloRelatorioDTO)

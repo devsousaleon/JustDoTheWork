@@ -274,7 +274,6 @@
         #endregion
         private DevExpress.XtraEditors.PanelControl panelFiltroPesquisa;
         private DevExpress.XtraEditors.PanelControl panelAcoes;
-        private DevExpress.XtraEditors.CheckEdit checkAtivo;
         private DevExpress.XtraEditors.LabelControl lblDescricaoModelo;
         private DevExpress.XtraEditors.TextEdit txtDescricaoModelo;
         private DevExpress.XtraEditors.LookUpEdit comboTipoModelo;

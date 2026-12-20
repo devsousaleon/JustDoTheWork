@@ -1,5 +1,4 @@
 ﻿using JustDoTheWork.DTO;
-using JustDoTheWork.Entity;
 using JustDoTheWork.Entity.DatabaseClasses;
 
 namespace JustDoTheWork.Infrastructure.InterfaceRepository
@@ -14,9 +13,10 @@ namespace JustDoTheWork.Infrastructure.InterfaceRepository
         string CancelarAtividade(AtividadeDTO atividade);
         string VincularResponsavel(AtividadeDTO atividade, int usuarioResponsavelId);
         string ExclusaoPorId(AtividadeDTO atividade);
-        AtividadeDTO BuscarPorId(int id);
+        AtividadeDTO? BuscarPorId(int id);
         IEnumerable<ResultadoPesquisaAtividadeDTO> Pesquisar(FiltroPesquisaAtividadeDTO filtro);
         IEnumerable<ResultadoPesquisaHistoricoDTO> PesquisarHistorico(FiltroPesquisaHistoricoDTO filtro);
         IEnumerable<ResultadoPesquisaAtividadeDTO> PesquisarPorStatus(params int[] status);
+        Task<List<ResultadoPesquisaAtividadeDTO>> PesquisarPorStatusAsync(int[] status, CancellationToken cancellationToken);
     }
 }

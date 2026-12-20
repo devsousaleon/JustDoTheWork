@@ -137,7 +137,7 @@ TipoModelo ──── ModeloRelatorio
 
 O arquivo [justdothework_sql.sql](justdothework_sql.sql) contém as seções de criação para SQL Server e PostgreSQL. Crie o banco e execute somente a seção do provedor escolhido. Os quatro tipos de usuário são cadastrados sem assumir seus IDs no código. Descrições e modelos usam documentos Open XML em colunas binárias.
 
-Após a primeira autenticação válida de cada inicialização, o aplicativo executa o script de atualização do provedor em uma transação. Os scripts são idempotentes. Em bancos existentes, adicionam os campos de etapa, responsável e devolução exclusiva nas atividades, além de autoria e etapa nas execuções. A conta de conexão precisa de permissões para executar essa atualização. Se for preparar a estrutura manualmente, execute dentro de uma transação o script correspondente ao provedor. [SQL Server](JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoSqlServer.sql) · [PostgreSQL](JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoPostgres.sql)
+Em bancos existentes, execute o script de atualização do provedor durante a implantação, antes de abrir esta versão do aplicativo. Isso vale também para bancos que já receberam a estrutura de atividades em versões anteriores. Os scripts são transacionais e idempotentes. Eles acrescentam os campos que faltam e registram a versão **1** do esquema. No login, a aplicação consulta essa versão. A conta do aplicativo precisa de leitura em `dbo.VersaoEsquema` no SQL Server ou `public.versaoesquema` no PostgreSQL, além das permissões usuais de operação. [SQL Server](JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoSqlServer.sql) · [PostgreSQL](JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoPostgres.sql)
 
 Ao adicionar a coluna de etapa a uma base antiga, o script move as atividades em **Análise** para **Pendente** e atribui a etapa **Finalizada** às atividades já concluídas. A autoria das execuções antigas permanece sem registro. O Tech Lead pode abrir os detalhes de uma atividade sem atribuição e usar **Vincular responsável**.
 
@@ -167,6 +167,14 @@ A configuração salva utiliza a proteção `DataProtectionConfigurationProvider
 Prepare no banco o primeiro usuário Tech Lead com hash BCrypt, utilizando o ID consultado em TipoUsuario. Depois de entrar com esse usuário, abra **Cadastro → Usuários → Incluir** para cadastrar Historiadores, Desenvolvedores e QA Testers. Cadastros e trocas de senha feitos pela tela geram o hash automaticamente. O tipo do usuário autenticado determina suas permissões e as atividades que pode consultar.
 
 Se houver usuários antigos com senhas em texto, entre com o Tech Lead já preparado e redefina essas senhas em **Cadastro → Usuários**. Deixar a senha em branco durante a edição preserva o valor armazenado.
+
+### Testes de integração
+
+Crie bancos de teste com nomes iniciados por `justdothework_tests` e prepare cada um com a seção correspondente de `justdothework_sql.sql`. Configure `JDTW_TEST_SQLSERVER` e/ou `JDTW_TEST_POSTGRES` com as strings de conexão desses bancos. Use contas com permissão para consultar, inserir, atualizar e excluir os registros de teste. Os cenários criam e removem os próprios registros. Para cada provedor sem configuração, seus testes são marcados como ignorados.
+
+```powershell
+dotnet test JustDoTheWork.Tests/JustDoTheWork.Tests.csproj
+```
 
 <a id="arquitetura"></a>
 

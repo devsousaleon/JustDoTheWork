@@ -376,9 +376,6 @@
         }
 
         #endregion
-        private System.Windows.Forms.DataGridViewTextBoxColumn colIdAtividade;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colNomeAtividadeTabela;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colNomeProjetoTabela;
         private System.Windows.Forms.BindingSource bindingSourceResultadoPesquisaAtividade;
         private DevExpress.XtraEditors.GroupControl groupExecutando;
         private DevExpress.XtraEditors.GroupControl groupPausado;

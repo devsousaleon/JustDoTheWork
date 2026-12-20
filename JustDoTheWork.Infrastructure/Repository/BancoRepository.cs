@@ -2,82 +2,85 @@
 using Microsoft.Data.SqlClient;
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
+using System.Data.Common;
 
 namespace JustDoTheWork.Infrastructure.Repository
 {
     public class BancoRepository
     {
-        public void AtualizarEstruturaAtividades(JustDoTheWorkDbContextFactory factory)
+        public async Task<int?> ObterVersaoEstruturaAsync(JustDoTheWorkDbContextFactory factory)
         {
-            using var context = factory.CreateDbContext();
-            var nomeScript = context.Database.IsSqlServer() ? "AtualizarFluxoSqlServer.sql" : "AtualizarFluxoPostgres.sql";
-            using var arquivo = typeof(BancoRepository).Assembly.GetManifestResourceStream("JustDoTheWork.Infrastructure.Scripts." + nomeScript)
-                ?? throw new InvalidOperationException("Script de atualização do fluxo não encontrado.");
-            using var leitor = new StreamReader(arquivo);
-            using var transacao = context.Database.BeginTransaction();
-            context.Database.ExecuteSqlRaw(leitor.ReadToEnd());
-            transacao.Commit();
+            await using var context = factory.CreateDbContext();
+            var sqlServer = context.Database.IsSqlServer();
+            await context.Database.OpenConnectionAsync().ConfigureAwait(false);
+            await using var comando = context.Database.GetDbConnection().CreateCommand();
+            comando.CommandText = sqlServer
+                ? "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'VersaoEsquema' AND TABLE_TYPE = 'BASE TABLE'"
+                : "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'versaoesquema' AND table_type = 'BASE TABLE'";
+            if (await comando.ExecuteScalarAsync().ConfigureAwait(false) == null)
+                return null;
+
+            comando.CommandText = sqlServer
+                ? "SELECT Versao FROM dbo.VersaoEsquema WHERE Id = 1"
+                : "SELECT versao FROM public.versaoesquema WHERE id = 1";
+            return (int?)await comando.ExecuteScalarAsync().ConfigureAwait(false);
         }
 
-        public string TestarConexaoSqlServer(BancoDTO bancoConexao)
+        public (string ConnectionString, string Mensagem) TestarConexao(BancoDTO dados)
         {
-            var connectionStringBuilder = new SqlConnectionStringBuilder
-            {
-                DataSource = bancoConexao.Servidor,
-                InitialCatalog = bancoConexao.Banco,
-                UserID = bancoConexao.Usuario,
-                Password = bancoConexao.Senha,
-                TrustServerCertificate = true,
-                ConnectTimeout = 5
-            };
-
             try
             {
-                using var connection = new SqlConnection(connectionStringBuilder.ConnectionString);
-
-                connection.Open();
-                connection.Close();
-
-                return "";
+                var (conexaoTeste, configuracao) = DatabaseProviderResolver.Resolve(dados.Tipo) switch
+                {
+                    DatabaseProvider.SqlServer => CriarConexaoSqlServer(dados),
+                    DatabaseProvider.Postgres => CriarConexaoPostgres(dados),
+                    _ => throw new NotSupportedException("O provedor do banco de dados não é suportado.")
+                };
+                using var conexao = conexaoTeste;
+                conexao.Open();
+                return (configuracao, string.Empty);
             }
             catch (SqlException exception)
             {
-                return $"Não foi possível conectar ao SQL Server.\n{exception.Message}";
-            }
-            catch (Exception exception)
-            {
-                return $"Ocorreu um erro ao testar a conexão.\n{exception.Message}";
-            }
-        }
-
-        public string TestarConexaoPostgres(BancoDTO bancoConexao)
-        {
-            var connectionStringBuilder = new NpgsqlConnectionStringBuilder
-            {
-                Host = bancoConexao.Servidor,
-                Database = bancoConexao.Banco,
-                Username = bancoConexao.Usuario,
-                Password = bancoConexao.Senha,
-                Timeout = 5
-            };
-
-            try
-            {
-                using var connection = new NpgsqlConnection(connectionStringBuilder.ConnectionString);
-
-                connection.Open();
-                connection.Close();
-
-                return "";
+                return (string.Empty, $"Não foi possível conectar ao SQL Server.\n{exception.Message}");
             }
             catch (NpgsqlException exception)
             {
-                return $"Não foi possível conectar ao PostgreSQL.\n{exception.Message}";
+                return (string.Empty, $"Não foi possível conectar ao PostgreSQL.\n{exception.Message}");
             }
-            catch (Exception exception)
+            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or NotSupportedException or TimeoutException)
             {
-                return $"Ocorreu um erro ao testar a conexão.\n{exception.Message}";
+                return (string.Empty, $"Ocorreu um erro ao testar a conexão.\n{exception.Message}");
             }
+        }
+
+        private static (DbConnection Conexao, string Configuracao) CriarConexaoSqlServer(BancoDTO dados)
+        {
+            var opcoes = new SqlConnectionStringBuilder
+            {
+                DataSource = dados.Servidor,
+                InitialCatalog = dados.Banco,
+                UserID = dados.Usuario,
+                Password = dados.Senha,
+                TrustServerCertificate = true
+            };
+            var configuracao = opcoes.ConnectionString;
+            opcoes.ConnectTimeout = 5;
+            return (new SqlConnection(opcoes.ConnectionString), configuracao);
+        }
+
+        private static (DbConnection Conexao, string Configuracao) CriarConexaoPostgres(BancoDTO dados)
+        {
+            var opcoes = new NpgsqlConnectionStringBuilder
+            {
+                Host = dados.Servidor,
+                Database = dados.Banco,
+                Username = dados.Usuario,
+                Password = dados.Senha
+            };
+            var configuracao = opcoes.ConnectionString;
+            opcoes.Timeout = 5;
+            return (new NpgsqlConnection(opcoes.ConnectionString), configuracao);
         }
     }
 }

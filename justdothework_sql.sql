@@ -1,8 +1,9 @@
 /* POSTGRESQL — execute somente esta seção no banco justdothework.
    A criação do banco deve ser feita antes, com CREATE DATABASE justdothework.
-   Para atualizar uma instalação existente, o aplicativo aplica os scripts
-   JustDoTheWork.Infrastructure/Scripts/AtualizarFluxo*.sql após o login. */
+   Para atualizar uma instalação existente, aplique o script
+   JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoPostgres.sql na implantação. */
 
+BEGIN;
 CREATE TABLE tipousuario (
     id SERIAL PRIMARY KEY,
     tipo VARCHAR(50) NOT NULL
@@ -32,9 +33,10 @@ CREATE TABLE atividade (
     datafinalizacao TIMESTAMP NULL,
     etapa INT NOT NULL DEFAULT 1,
     usuarioresponsavelid INT NULL,
-    ultimodesenvolvedorid INT NULL REFERENCES usuario(id),
+    ultimodesenvolvedorid INT NULL,
     retornoexclusivo BOOLEAN NOT NULL DEFAULT FALSE,
-    CONSTRAINT fk_usuarioresponsavel_atividade FOREIGN KEY (usuarioresponsavelid) REFERENCES usuario(id)
+    CONSTRAINT fk_usuarioresponsavel_atividade FOREIGN KEY (usuarioresponsavelid) REFERENCES usuario(id),
+    CONSTRAINT fk_atividade_ultimodesenvolvedor FOREIGN KEY (ultimodesenvolvedorid) REFERENCES usuario(id)
 );
 CREATE INDEX ix_atividade_usuarioresponsavelid_status ON atividade(usuarioresponsavelid, status);
 CREATE INDEX ix_atividade_projetoid ON atividade(projetoid);
@@ -44,8 +46,9 @@ CREATE TABLE execucao (
     datainicio TIMESTAMP NOT NULL,
     datafim TIMESTAMP NULL,
     atividadeid INT NOT NULL REFERENCES atividade(id),
-    usuarioid INT NULL REFERENCES usuario(id),
-    etapa INT NULL
+    usuarioid INT NULL,
+    etapa INT NULL,
+    CONSTRAINT fk_execucao_usuario FOREIGN KEY (usuarioid) REFERENCES usuario(id)
 );
 CREATE INDEX ix_execucao_atividadeid ON execucao(atividadeid);
 CREATE INDEX ix_execucao_atividade_etapa_datafim ON execucao(atividadeid, etapa, datafim);
@@ -61,12 +64,22 @@ CREATE TABLE modelorelatorio (
     texto BYTEA,
     ativo BOOLEAN NOT NULL
 );
+CREATE TABLE public.versaoesquema (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    versao INTEGER NOT NULL
+);
+INSERT INTO public.versaoesquema (id, versao) VALUES (1, 1);
+COMMIT;
 
 /* SQL SERVER — execute somente esta seção no banco JustDoTheWork.
    A criação do banco deve ser feita antes, com CREATE DATABASE JustDoTheWork.
+   Para atualizar uma instalação existente, aplique o script
+   JustDoTheWork.Infrastructure/Scripts/AtualizarFluxoSqlServer.sql na implantação.
    As senhas de usuários devem conter hash BCrypt. Cadastre o primeiro Tech Lead
    com o ID do tipo consultado no banco, sem assumir IDs fixos. */
 
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
 CREATE TABLE TipoUsuario (
     Id INT IDENTITY PRIMARY KEY,
     Tipo VARCHAR(50) NOT NULL
@@ -125,3 +138,9 @@ CREATE TABLE ModeloRelatorio (
     Texto VARBINARY(MAX),
     Ativo BIT NOT NULL
 );
+CREATE TABLE dbo.VersaoEsquema (
+    Id INT PRIMARY KEY CHECK (Id = 1),
+    Versao INT NOT NULL
+);
+INSERT INTO dbo.VersaoEsquema (Id, Versao) VALUES (1, 1);
+COMMIT TRANSACTION;

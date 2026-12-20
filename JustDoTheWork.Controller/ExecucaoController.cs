@@ -14,8 +14,5 @@ namespace JustDoTheWork.Controller
 
         public IEnumerable<ExecucaoDTO> BuscarPorAtividadeId(int atividadeId)
             => _execucaoRepository.BuscarPorAtividadeId(atividadeId);
-
-        public VisualizaExecucaoAtividadeDTO BuscarDadosAtividade(int atividadeId)
-            => _execucaoRepository.BuscarDadosAtividade(atividadeId);
     }
 }

@@ -1,3 +1,6 @@
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
 DECLARE @resultado INT;
 EXEC @resultado = sys.sp_getapplock @Resource = N'JustDoTheWork.FluxoAtividade',
     @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 15000;
@@ -31,3 +34,13 @@ IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_Execucao_Usuario
     EXEC(N'ALTER TABLE dbo.Execucao ADD CONSTRAINT FK_Execucao_Usuario FOREIGN KEY (UsuarioId) REFERENCES dbo.Usuario(Id);');
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Execucao_Atividade_Etapa_DataFim' AND object_id = OBJECT_ID(N'dbo.Execucao'))
     EXEC(N'CREATE INDEX IX_Execucao_Atividade_Etapa_DataFim ON dbo.Execucao(AtividadeId, Etapa, DataFim) INCLUDE (UsuarioId);');
+
+IF OBJECT_ID(N'dbo.VersaoEsquema', N'U') IS NULL
+    CREATE TABLE dbo.VersaoEsquema (
+        Id INT PRIMARY KEY CHECK (Id = 1),
+        Versao INT NOT NULL
+    );
+EXEC(N'IF NOT EXISTS (SELECT 1 FROM dbo.VersaoEsquema WHERE Id = 1)
+    INSERT INTO dbo.VersaoEsquema (Id, Versao) VALUES (1, 1);');
+
+COMMIT TRANSACTION;

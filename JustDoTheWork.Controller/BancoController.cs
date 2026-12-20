@@ -12,10 +12,7 @@ namespace JustDoTheWork.Controller
             _bancoRepository = repository;
         }
 
-        public string TestarConexaoSqlServer(BancoDTO conexao)
-            => _bancoRepository.TestarConexaoSqlServer(conexao);
-
-        public string TestarConexaoPostgres(BancoDTO conexao)
-            => _bancoRepository.TestarConexaoPostgres(conexao);
+        public (string ConnectionString, string Mensagem) TestarConexao(BancoDTO conexao)
+            => _bancoRepository.TestarConexao(conexao);
     }
 }

@@ -23,7 +23,6 @@
 
   <ItemGroup>
     <Folder Include="Mappings\Postgres\" />
-    <EmbeddedResource Include="Scripts\*.sql" />
   </ItemGroup>
 
 </Project>

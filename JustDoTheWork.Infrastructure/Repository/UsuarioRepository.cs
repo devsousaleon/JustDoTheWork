@@ -94,9 +94,9 @@ namespace JustDoTheWork.Infrastructure.Repository
             }
         }
 
-        public Usuario BuscarPorLogon(string logon)
+        public Usuario? BuscarPorLogon(string logon)
         {
-            if (_usuario?.EhTechLead != true) return null!;
+            if (_usuario?.EhTechLead != true) return null;
             using var context = _dbContextFactory.CreateDbContext();
             return context.Usuarios.AsNoTracking().FirstOrDefault(u => u.Logon == logon);
         }

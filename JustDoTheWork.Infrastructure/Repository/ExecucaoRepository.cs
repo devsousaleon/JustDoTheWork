@@ -11,7 +11,7 @@ namespace JustDoTheWork.Infrastructure.Repository
         private readonly JustDoTheWorkDbContextFactory _dbContextFactory;
         private readonly UsuarioSessaoDTO? _usuario;
 
-        public ExecucaoRepository(JustDoTheWorkDbContextFactory? dbContextFactory = null, UsuarioSessaoDTO? usuario = null)
+        public ExecucaoRepository(JustDoTheWorkDbContextFactory dbContextFactory, UsuarioSessaoDTO? usuario = null)
         {
             _dbContextFactory = dbContextFactory;
             _usuario = usuario;
@@ -33,24 +33,6 @@ namespace JustDoTheWork.Infrastructure.Repository
                                  DataFim = e.DataFim,
                                  DataInicio = e.DataInicio
                              }).ToList();
-        }
-        public VisualizaExecucaoAtividadeDTO BuscarDadosAtividade(int atividadeId)
-        {
-            using var context = _dbContextFactory.CreateDbContext();
-
-            var execucoes = ConsultaExecucao.Filtrar(context.Execucoes.AsNoTracking(), context.Atividades, _usuario);
-            return (from a in context.Atividades.AsNoTracking()
-                    join p in context.Projetos.AsNoTracking() on a.ProjetoId equals p.Id into projetos
-                    from p in projetos.DefaultIfEmpty()
-                    where a.Id == atividadeId && execucoes.Any(execucao => execucao.AtividadeId == a.Id)
-                    select new VisualizaExecucaoAtividadeDTO
-                    {
-                        NomeAtividade = a.Nome,
-                        DescricaoAtividade = a.Descricao,
-                        DataCriacaoAtividade = a.DataCriacao,
-                        NomeProjeto = p == null ? "Sem projeto" : p.Nome
-                    })
-                .FirstOrDefault();
         }
     }
 }

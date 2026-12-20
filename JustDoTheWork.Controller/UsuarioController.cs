@@ -9,7 +9,6 @@ namespace JustDoTheWork.Controller
     {
         private readonly IUsuarioRepository _usuarioRepository;
         private readonly UsuarioSessaoDTO? _usuario;
-        string _mensagem;
 
         public UsuarioController(IUsuarioRepository repository, UsuarioSessaoDTO? usuario = null)
         {
@@ -59,9 +58,7 @@ namespace JustDoTheWork.Controller
                 Senha = BCrypt.Net.BCrypt.HashPassword(usuarioDTO.Senha, workFactor: 12),
                 TipoUsuarioId = usuarioDTO.TipoUsuarioId
             };
-            _mensagem = _usuarioRepository.Inclusao(usuario);
-
-            return _mensagem;
+            return _usuarioRepository.Inclusao(usuario);
         }
 
         public string Edicao(UsuarioDTO usuarioDTO)
@@ -96,7 +93,7 @@ namespace JustDoTheWork.Controller
         public string Exclusao(int idExclusao)
             => _usuarioRepository.ExclusaoPorId(idExclusao);
 
-        public UsuarioDTO BuscarPorLogon(string logon)
+        public UsuarioDTO? BuscarPorLogon(string logon)
         {
             var usuario = _usuarioRepository.BuscarPorLogon(logon);
 

@@ -2,6 +2,6 @@
 {
     public class TipoUsuario : BaseClass
     {
-        public string Tipo { get; set; }
+        public string Tipo { get; set; } = string.Empty;
     }
 }

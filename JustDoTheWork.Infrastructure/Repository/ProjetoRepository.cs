@@ -14,7 +14,7 @@ namespace JustDoTheWork.Infrastructure.Repository
         private bool SessaoValida => _usuario is { Id: > 0 } && FluxoAtividade.TipoUsuarioValido(_usuario.TipoUsuario);
         private static readonly ConditionalWeakTable<JustDoTheWorkDbContextFactory, CacheConsulta<ProjetoDTO>> _cacheProjetos = new();
 
-        public ProjetoRepository(JustDoTheWorkDbContextFactory? dbContextFactory = null, UsuarioSessaoDTO? usuario = null)
+        public ProjetoRepository(JustDoTheWorkDbContextFactory dbContextFactory, UsuarioSessaoDTO? usuario = null)
         {
             _dbContextFactory = dbContextFactory;
             _usuario = usuario;
@@ -87,9 +87,9 @@ namespace JustDoTheWork.Infrastructure.Repository
             }
         }
 
-        public Projeto BuscarPorId(int id)
+        public Projeto? BuscarPorId(int id)
         {
-            if (!SessaoValida) return null!;
+            if (!SessaoValida) return null;
             using var context = _dbContextFactory.CreateDbContext();
             return context.Projetos.AsNoTracking().Where(p => p.Id == id).FirstOrDefault();
         }

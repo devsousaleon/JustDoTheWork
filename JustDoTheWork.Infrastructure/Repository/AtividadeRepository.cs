@@ -157,7 +157,7 @@ namespace JustDoTheWork.Infrastructure.Repository
                 return "";
             }, versao);
 
-        public AtividadeDTO BuscarPorId(int id)
+        public AtividadeDTO? BuscarPorId(int id)
         {
             using var context = _dbContextFactory.CreateDbContext();
             var resultado = ConsultaAtividade.Filtrar(context.Atividades.AsNoTracking(), _usuario)
@@ -178,10 +178,10 @@ namespace JustDoTheWork.Infrastructure.Repository
                     TemExecucoes = context.Execucoes.Any(execucao => execucao.AtividadeId == atividade.Id),
                     Responsavel = context.Usuarios.Where(usuario => usuario.Id == atividade.UsuarioResponsavelId)
                         .Select(usuario => usuario.Nome).FirstOrDefault() ?? "Sem responsável"
-                }).FirstOrDefault()!;
+                }).FirstOrDefault();
             if (resultado != null)
                 resultado.Revisao = RevisaoAtividade.Calcular(resultado);
-            return resultado!;
+            return resultado;
         }
 
         public IEnumerable<ResultadoPesquisaAtividadeDTO> Pesquisar(FiltroPesquisaAtividadeDTO filtro)
@@ -204,7 +204,7 @@ namespace JustDoTheWork.Infrastructure.Repository
                 var fim = inicio.AddDays(1);
                 atividades = atividades.Where(atividade => atividade.DataCriacao >= inicio && atividade.DataCriacao < fim);
             }
-            return PesquisarAtividades(context, atividades);
+            return ProjetarAtividades(context, atividades).ToList();
         }
 
         public IEnumerable<ResultadoPesquisaHistoricoDTO> PesquisarHistorico(FiltroPesquisaHistoricoDTO filtro)
@@ -247,14 +247,25 @@ namespace JustDoTheWork.Infrastructure.Repository
         public IEnumerable<ResultadoPesquisaAtividadeDTO> PesquisarPorStatus(params int[] status)
         {
             using var context = _dbContextFactory.CreateDbContext();
+            return PesquisarAtividadesPorStatus(context, status).ToList();
+        }
+
+        public async Task<List<ResultadoPesquisaAtividadeDTO>> PesquisarPorStatusAsync(int[] status, CancellationToken cancellationToken)
+        {
+            await using var context = _dbContextFactory.CreateDbContext();
+            return await PesquisarAtividadesPorStatus(context, status).ToListAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        private IQueryable<ResultadoPesquisaAtividadeDTO> PesquisarAtividadesPorStatus(JustDoTheWorkDbContext context, int[] status)
+        {
             var statusAtividades = status.Select(valor => (StatusAtividade)valor).ToArray();
             var atividades = ConsultaAtividade.Filtrar(context.Atividades.AsNoTracking(), _usuario)
                 .Where(atividade => statusAtividades.Contains(atividade.Status));
-            return PesquisarAtividades(context, atividades);
+            return ProjetarAtividades(context, atividades);
         }
 
-        private static List<ResultadoPesquisaAtividadeDTO> PesquisarAtividades(JustDoTheWorkDbContext context, IQueryable<Atividade> atividades)
-            => (from atividade in atividades
+        private static IQueryable<ResultadoPesquisaAtividadeDTO> ProjetarAtividades(JustDoTheWorkDbContext context, IQueryable<Atividade> atividades)
+            => from atividade in atividades
                 join projeto in context.Projetos.AsNoTracking() on atividade.ProjetoId equals projeto.Id into projetos
                 from projeto in projetos.DefaultIfEmpty()
                 join usuario in context.Usuarios.AsNoTracking() on atividade.UsuarioResponsavelId equals (int?)usuario.Id into responsaveis
@@ -269,7 +280,7 @@ namespace JustDoTheWork.Infrastructure.Repository
                     UsuarioResponsavelId = atividade.UsuarioResponsavelId,
                     RetornoExclusivo = atividade.RetornoExclusivo,
                     Responsavel = responsavel == null ? "Sem responsável" : responsavel.Nome
-                }).ToList();
+                };
 
         public string AlterarStatus(AtividadeDTO versao, int novoStatus)
             => ExecutarAlteracao(versao.Id, (context, atividade) =>

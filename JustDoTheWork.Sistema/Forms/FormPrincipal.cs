@@ -137,14 +137,23 @@ namespace JustDoTheWork.Sistema.Forms
 
         void SolicitaFechamentoAba(XtraTabPage aba)
         {
-            if (aba == tabTarefas)
-                return;
-
-            if (aba.Controls[0] is InclusaoAtividadeUserControl inclusaoAtividadeUserControl && !inclusaoAtividadeUserControl.ConfirmaFechamento())
+            if (aba == tabTarefas || !ConfirmaFechamentoAba(aba))
                 return;
 
             FechaAba(aba);
         }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            base.OnFormClosing(e);
+            if (e.Cancel)
+                return;
+
+            e.Cancel = tabControlPrincipal.TabPages.Cast<XtraTabPage>().Any(aba => !ConfirmaFechamentoAba(aba));
+        }
+
+        static bool ConfirmaFechamentoAba(XtraTabPage aba)
+            => aba.Controls.OfType<InclusaoAtividadeUserControl>().All(controle => controle.ConfirmaFechamento());
 
         void FechaAba(XtraTabPage aba)
         {

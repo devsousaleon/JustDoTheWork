@@ -36,7 +36,6 @@
             btnSalvarConfiguracaoBanco = new DevExpress.XtraEditors.SimpleButton();
             lblSenhaBanco = new DevExpress.XtraEditors.LabelControl();
             txtSenhaBanco = new DevExpress.XtraEditors.TextEdit();
-            bindingSourceBanco = new BindingSource(components);
             lblUsuarioBanco = new DevExpress.XtraEditors.LabelControl();
             txtUsuarioBanco = new DevExpress.XtraEditors.TextEdit();
             lblBanco = new DevExpress.XtraEditors.LabelControl();
@@ -48,7 +47,6 @@
             ((System.ComponentModel.ISupportInitialize)panelBackground).BeginInit();
             panelBackground.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)txtSenhaBanco.Properties).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)bindingSourceBanco).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtUsuarioBanco.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtBanco.Properties).BeginInit();
             ((System.ComponentModel.ISupportInitialize)txtServidor.Properties).BeginInit();
@@ -116,7 +114,6 @@
             // 
             // txtSenhaBanco
             // 
-            txtSenhaBanco.DataBindings.Add(new Binding("EditValue", bindingSourceBanco, "Senha", true));
             txtSenhaBanco.EnterMoveNextControl = true;
             txtSenhaBanco.Location = new Point(388, 120);
             txtSenhaBanco.Margin = new Padding(10);
@@ -125,9 +122,7 @@
             txtSenhaBanco.Size = new Size(174, 28);
             txtSenhaBanco.TabIndex = 8;
             // 
-            // bindingSourceBanco
             // 
-            bindingSourceBanco.DataSource = typeof(DTO.BancoDTO);
             // 
             // lblUsuarioBanco
             // 
@@ -140,7 +135,6 @@
             // 
             // txtUsuarioBanco
             // 
-            txtUsuarioBanco.DataBindings.Add(new Binding("EditValue", bindingSourceBanco, "Usuario", true));
             txtUsuarioBanco.EnterMoveNextControl = true;
             txtUsuarioBanco.Location = new Point(388, 72);
             txtUsuarioBanco.Margin = new Padding(10);
@@ -159,7 +153,6 @@
             // 
             // txtBanco
             // 
-            txtBanco.DataBindings.Add(new Binding("EditValue", bindingSourceBanco, "Banco", true));
             txtBanco.EnterMoveNextControl = true;
             txtBanco.Location = new Point(72, 120);
             txtBanco.Margin = new Padding(10);
@@ -178,7 +171,6 @@
             // 
             // txtServidor
             // 
-            txtServidor.DataBindings.Add(new Binding("EditValue", bindingSourceBanco, "Servidor", true));
             txtServidor.EnterMoveNextControl = true;
             txtServidor.Location = new Point(72, 72);
             txtServidor.Margin = new Padding(10);
@@ -197,7 +189,6 @@
             // 
             // comboTipoBanco
             // 
-            comboTipoBanco.DataBindings.Add(new Binding("EditValue", bindingSourceBanco, "Tipo", true));
             comboTipoBanco.EditValue = "Selecione um banco";
             comboTipoBanco.EnterMoveNextControl = true;
             comboTipoBanco.Location = new Point(72, 31);
@@ -227,7 +218,6 @@
             panelBackground.ResumeLayout(false);
             panelBackground.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)txtSenhaBanco.Properties).EndInit();
-            ((System.ComponentModel.ISupportInitialize)bindingSourceBanco).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtUsuarioBanco.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtBanco.Properties).EndInit();
             ((System.ComponentModel.ISupportInitialize)txtServidor.Properties).EndInit();
@@ -250,7 +240,6 @@
         private DevExpress.XtraEditors.TextEdit txtServidor;
         private DevExpress.XtraEditors.SimpleButton btnSalvarConfiguracaoBanco;
         private DevExpress.XtraEditors.SimpleButton btnFecharConfiguracaoBanco;
-        private BindingSource bindingSourceBanco;
         private DevExpress.XtraEditors.SimpleButton btnTestarConexao;
     }
 }

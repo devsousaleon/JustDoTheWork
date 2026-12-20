@@ -2,6 +2,6 @@
 {
     public class Projeto : BaseClass
     {
-        public string Nome { get; set; }
+        public string Nome { get; set; } = string.Empty;
     }
 }
